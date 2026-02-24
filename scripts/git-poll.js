@@ -18,9 +18,17 @@ function run(cmd) {
 export async function startGitPoll() {
   console.log("[git-poll] started");
 
+  // establish baseline SHA to avoid double reload on boot
+  try {
+    await run("git fetch --depth=1 origin");
+    lastSha = await run(`git rev-parse origin/${BRANCH}`);
+  } catch (e) {
+    console.error("[git-poll] initial fetch failed", e);
+  }
+
   async function poll() {
     try {
-      await run("git fetch origin");
+      await run("git fetch --depth=1 origin");
       const sha = await run(`git rev-parse origin/${BRANCH}`);
 
       if (sha !== lastSha) {
